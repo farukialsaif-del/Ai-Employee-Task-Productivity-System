@@ -1,0 +1,14 @@
+# Virtual Environment
+backend/venv/
+backend/.env
+
+# Node Modules and Build Artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# IDE / System files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
