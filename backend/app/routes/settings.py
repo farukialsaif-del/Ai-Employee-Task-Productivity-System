@@ -93,7 +93,7 @@ def get_public_settings():
 
 @settings_bp.route('', methods=['GET'])
 @settings_bp.route('/', methods=['GET'])
-@login_required
+@admin_required
 def get_settings():
     settings_doc = get_current_settings()
     return jsonify({'settings': settings_doc}), 200

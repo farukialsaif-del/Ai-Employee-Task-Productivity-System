@@ -24,12 +24,14 @@ import {
   Search,
   Menu,
   Sparkles,
-  ChevronRight
+  ChevronRight,
+  ChevronDown,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import GlobalSearchModal from './GlobalSearchModal';
 import { useToast } from '../context/ToastContext';
 
-const Navbar = () => {
+const Navbar = ({ onToggleAdminSidebar }) => {
   const { user, logout } = useContext(AuthContext);
   const { settings } = useContext(SettingsContext);
   const { showToast } = useToast();
@@ -39,28 +41,35 @@ const Navbar = () => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotificationsDropdown, setShowNotificationsDropdown] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [socketConnected, setSocketConnected] = useState(false);
 
   const notifRef = useRef(null);
+  const profileRef = useRef(null);
 
-  // Close notifications on outside click
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (notifRef.current && !notifRef.current.contains(e.target)) {
         setShowNotificationsDropdown(false);
       }
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfileDropdown(false);
+      }
     };
-    if (showNotificationsDropdown) {
+    if (showNotificationsDropdown || showProfileDropdown) {
       document.addEventListener('mousedown', handleClickOutside);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showNotificationsDropdown]);
+  }, [showNotificationsDropdown, showProfileDropdown]);
 
-  // Close mobile menu on route change
+  // Close mobile menu & profile dropdown on route change
   useEffect(() => {
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+    setShowProfileDropdown(false);
+  }, [location.pathname, location.search]);
 
   // Global Ctrl+K shortcut
   useEffect(() => {
@@ -82,9 +91,9 @@ const Navbar = () => {
   const fetchNotifications = async () => {
     if (!user) return;
     try {
-      const res = await api.get('/notifications');
+      const res = await api.get('/auth/notifications');
       setNotifications(res.data.notifications || []);
-      const countRes = await api.get('/notifications/unread-count');
+      const countRes = await api.get('/auth/notifications/unread-count');
       setUnreadCount(countRes.data.unread_count || 0);
     } catch (err) {
       console.error("Failed to load notifications:", err);
@@ -98,14 +107,24 @@ const Navbar = () => {
 
     const socketUrl = api.defaults.baseURL ? api.defaults.baseURL.replace(/\/api\/?$/, '') : 'http://localhost:5000';
     const socket = io(socketUrl, {
-      transports: ['websocket', 'polling']
+      transports: ['polling', 'websocket']
+    });
+
+    socket.on('connect', () => {
+      setSocketConnected(true);
+    });
+
+    socket.on('disconnect', () => {
+      setSocketConnected(false);
     });
 
     socket.on('system_notification', (data) => {
       if (!data.user_id || data.user_id === 'all' || data.user_id === user.id) {
         setNotifications(prev => [data, ...prev]);
         setUnreadCount(prev => prev + 1);
-        showToast(data.message, data.type || 'info', data.title);
+        if (settings?.notifications?.socket_alerts !== false) {
+          showToast(data.message, data.type || 'info', data.title);
+        }
       }
     });
 
@@ -116,11 +135,11 @@ const Navbar = () => {
     return () => {
       socket.disconnect();
     };
-  }, [user]);
+  }, [user, settings?.notifications?.socket_alerts]);
 
   const handleMarkAllRead = async () => {
     try {
-      await api.post('/notifications/mark-read');
+      await api.post('/auth/notifications/mark-read');
       setUnreadCount(0);
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     } catch (err) {
@@ -176,21 +195,50 @@ const Navbar = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          gap: '16px',
           borderRadius: '16px',
           border: '1px solid var(--border-color)',
           background: 'var(--bg-card)'
         }}>
-          {/* Left: Brand + Quick Search */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          {/* Left: Mobile Sidebar Toggle (Admin/Employee) + Brand Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+            {user && (
+              <button
+                onClick={() => {
+                  if (user.role === 'admin' && onToggleAdminSidebar) {
+                    onToggleAdminSidebar();
+                  } else {
+                    setMobileMenuOpen(!mobileMenuOpen);
+                  }
+                }}
+                className="mobile-hamburger-btn"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid var(--border-color)',
+                  color: 'var(--text-primary)',
+                  padding: '8px',
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  display: 'none',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
+                title="Open Menu"
+              >
+                <Menu size={18} />
+              </button>
+            )}
+
             <div 
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }} 
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }} 
               onClick={() => navigate(user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/')}
             >
               {settings.company_logo ? (
                 <img
                   src={settings.company_logo}
                   alt="Logo"
-                  style={{ width: '34px', height: '34px', borderRadius: '10px', objectFit: 'cover' }}
+                  style={{ width: '34px', height: '34px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0 }}
                 />
               ) : (
                 <div style={{
@@ -200,98 +248,105 @@ const Navbar = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 0 14px var(--primary-glow)'
+                  boxShadow: '0 0 14px var(--primary-glow)',
+                  flexShrink: 0
                 }}>
                   <Activity size={19} color="#fff" />
                 </div>
               )}
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="gradient-text glow-text-primary" style={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+                <span className="gradient-text glow-text-primary" style={{ fontWeight: 800, fontSize: '1.02rem', letterSpacing: '-0.02em', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
                   {settings.company_name || 'PROD-ADAPT'}
                 </span>
-                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700, whiteSpace: 'nowrap' }}>
                   Enterprise Suite
                 </span>
               </div>
             </div>
-
-            {/* Global Search Button & Live Sync Status */}
-            {user && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <button
-                  onClick={() => setIsSearchOpen(true)}
-                  className="desktop-only-btn"
-                  style={{
-                    padding: '7px 12px',
-                    borderRadius: '10px',
-                    border: '1px solid var(--border-color)',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontSize: '0.8rem',
-                    fontWeight: 500,
-                    transition: 'var(--transition-fast)'
-                  }}
-                >
-                  <Search size={14} color="var(--primary)" />
-                  <span style={{ maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    Search tasks, staff...
-                  </span>
-                  <span style={{ fontSize: '0.65rem', background: 'var(--primary-light)', color: 'var(--primary)', padding: '2px 5px', borderRadius: '5px', fontWeight: 800 }}>
-                    Ctrl K
-                  </span>
-                </button>
-
-                <div className="nav-live-indicator desktop-only-btn" title="Real-Time Socket Connected">
-                  <span className="pulse-dot" style={{ width: '6px', height: '6px' }} />
-                  <span>Live Sync</span>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Center: Desktop Nav Links */}
+          {/* Center: Clean Search Bar (+ Employee Links for non-admin only) */}
           {user && (
-            <div className="desktop-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              {activeNavLinks.map((link) => {
-                const active = isActive(link.to);
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '8px 14px',
-                      borderRadius: '10px',
-                      textDecoration: 'none',
-                      fontSize: '0.83rem',
-                      fontWeight: active ? 700 : 500,
-                      color: active ? '#fff' : 'var(--text-secondary)',
-                      background: active ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(14, 165, 233, 0.15))' : 'transparent',
-                      border: active ? '1px solid rgba(99, 102, 241, 0.4)' : '1px solid transparent',
-                      boxShadow: active ? '0 4px 12px rgba(99, 102, 241, 0.15)' : 'none',
-                      transition: 'var(--transition-fast)'
-                    }}
-                  >
-                    <span style={{ display: 'flex', color: active ? 'var(--primary)' : 'inherit' }}>
-                      {link.icon}
-                    </span>
-                    <span>{link.label}</span>
-                  </Link>
-                );
-              })}
+            <div className="navbar-center-area" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', flex: 1, minWidth: 0 }}>
+              <button
+                onClick={() => setIsSearchOpen(true)}
+                className="desktop-search-bar"
+                style={{
+                  width: '100%',
+                  maxWidth: user.role === 'admin' ? '420px' : '260px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: '1px solid var(--border-color)',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  color: 'var(--text-secondary)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  fontSize: '0.82rem',
+                  fontWeight: 500,
+                  whiteSpace: 'nowrap',
+                  transition: 'var(--transition-fast)'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <Search size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    Search tasks, staff...
+                  </span>
+                </span>
+                <span style={{ fontSize: '0.68rem', background: 'var(--primary-light)', color: 'var(--primary)', padding: '2px 7px', borderRadius: '6px', fontWeight: 800, flexShrink: 0 }}>
+                  Ctrl K
+                </span>
+              </button>
+
+              {user.role !== 'admin' && (
+                <div className="desktop-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                  {employeeNavLinks.map((link) => {
+                    const active = isActive(link.to);
+                    return (
+                      <Link
+                        key={link.to}
+                        to={link.to}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '7px',
+                          padding: '8px 13px',
+                          borderRadius: '10px',
+                          textDecoration: 'none',
+                          fontSize: '0.83rem',
+                          fontWeight: active ? 700 : 500,
+                          whiteSpace: 'nowrap',
+                          color: active ? '#fff' : 'var(--text-secondary)',
+                          background: active ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(14, 165, 233, 0.15))' : 'transparent',
+                          border: active ? '1px solid rgba(99, 102, 241, 0.4)' : '1px solid transparent',
+                          transition: 'var(--transition-fast)'
+                        }}
+                      >
+                        <span style={{ display: 'flex', color: active ? 'var(--primary)' : 'inherit' }}>
+                          {link.icon}
+                        </span>
+                        <span>{link.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
-          {/* Right: Notification Bell, Profile, Logout, Mobile Hamburger */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Right: Live Sync Badge, Notification Bell, Profile Dropdown */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
             {user ? (
               <>
+                {/* Live Sync Badge */}
+                <div className="nav-live-indicator desktop-only-btn" title={socketConnected ? "Real-Time Socket Connected" : "Connecting Real-Time Socket..."}>
+                  <span className="pulse-dot" style={{ width: '6px', height: '6px', background: socketConnected ? 'var(--success)' : 'var(--warning)' }} />
+                  <span>{socketConnected ? 'Live Sync' : 'Syncing...'}</span>
+                </div>
+
                 {/* Mobile Search Button */}
                 <button
                   onClick={() => setIsSearchOpen(true)}
@@ -404,81 +459,135 @@ const Navbar = () => {
                   )}
                 </div>
 
-                {/* Profile Pill */}
-                <Link to="/profile" style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '9px', 
-                  padding: '5px 12px 5px 6px',
-                  borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid var(--border-color)',
-                  textDecoration: 'none',
-                  color: 'var(--text-primary)',
-                  transition: 'var(--transition-fast)'
-                }}>
-                  {user.profile_pic ? (
-                    <img 
-                      src={user.profile_pic} 
-                      alt="Avatar" 
-                      style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
-                    />
-                  ) : (
-                    <div style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      background: user.role === 'admin' ? 'linear-gradient(135deg, #6366f1, #4f46e5)' : 'linear-gradient(135deg, #0ea5e9, #0284c7)',
-                      color: '#fff',
+                {/* Profile Dropdown */}
+                <div style={{ position: 'relative' }} ref={profileRef}>
+                  <button
+                    type="button"
+                    onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                    style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '0.78rem',
-                      fontWeight: 800
+                      gap: '9px',
+                      padding: '5px 10px 5px 6px',
+                      borderRadius: '12px',
+                      background: showProfileDropdown ? 'var(--primary-light)' : 'rgba(255, 255, 255, 0.04)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'var(--transition-fast)'
+                    }}
+                  >
+                    {user.profile_pic ? (
+                      <img
+                        src={user.profile_pic}
+                        alt="Avatar"
+                        style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                      />
+                    ) : (
+                      <div style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        background: user.role === 'admin' ? 'linear-gradient(135deg, #6366f1, #4f46e5)' : 'linear-gradient(135deg, #0ea5e9, #0284c7)',
+                        color: '#fff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.78rem',
+                        fontWeight: 800,
+                        flexShrink: 0
+                      }}>
+                        {(user.fullname || user.username || 'U')[0].toUpperCase()}
+                      </div>
+                    )}
+                    <div className="user-name-block" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
+                      <span className="user-name-label" style={{ fontSize: '0.8rem', fontWeight: 700, maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {user.fullname || user.username}
+                      </span>
+                      <span style={{ fontSize: '0.62rem', color: user.role === 'admin' ? '#a5b4fc' : '#7dd3fc', fontWeight: 700, textTransform: 'uppercase' }}>
+                        {user.role === 'admin' ? 'Admin' : 'Staff'}
+                      </span>
+                    </div>
+                    <ChevronDown size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+                  </button>
+
+                  {showProfileDropdown && (
+                    <div className="glass-panel" style={{
+                      position: 'absolute',
+                      right: 0,
+                      top: '48px',
+                      width: '220px',
+                      borderRadius: '14px',
+                      padding: '8px',
+                      zIndex: 99999,
+                      boxShadow: '0 20px 50px rgba(0,0,0,0.85)',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px'
                     }}>
-                      {(user.fullname || user.username || 'U')[0].toUpperCase()}
+                      <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--border-color)', marginBottom: '4px' }}>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {user.fullname || user.username}
+                        </div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {user.email}
+                        </div>
+                      </div>
+
+                      <Link
+                        to="/profile"
+                        onClick={() => setShowProfileDropdown(false)}
+                        style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '8px 10px', borderRadius: '9px', textDecoration: 'none', color: 'var(--text-primary)', fontSize: '0.82rem', fontWeight: 600 }}
+                      >
+                        <User size={15} color="var(--primary)" /> My Profile
+                      </Link>
+
+                      <Link
+                        to="/change-password"
+                        onClick={() => setShowProfileDropdown(false)}
+                        style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '8px 10px', borderRadius: '9px', textDecoration: 'none', color: 'var(--text-primary)', fontSize: '0.82rem', fontWeight: 600 }}
+                      >
+                        <Lock size={15} color="var(--secondary)" /> Change Password
+                      </Link>
+
+                      {user.role === 'admin' && (
+                        <Link
+                          to="/settings"
+                          onClick={() => setShowProfileDropdown(false)}
+                          style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '8px 10px', borderRadius: '9px', textDecoration: 'none', color: 'var(--text-primary)', fontSize: '0.82rem', fontWeight: 600 }}
+                        >
+                          <SettingsIcon size={15} color="var(--text-secondary)" /> System Settings
+                        </Link>
+                      )}
+
+                      <div style={{ borderTop: '1px solid var(--border-color)', marginTop: '4px', paddingTop: '4px' }}>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '9px',
+                            padding: '8px 10px',
+                            borderRadius: '9px',
+                            border: 'none',
+                            background: 'rgba(239, 68, 68, 0.1)',
+                            color: 'var(--danger)',
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <LogOut size={15} /> Sign Out
+                        </button>
+                      </div>
                     </div>
                   )}
-                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                    <span className="user-name-label" style={{ fontSize: '0.8rem', fontWeight: 700, maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {user.fullname || user.username}
-                    </span>
-                    <span style={{ fontSize: '0.62rem', color: user.role === 'admin' ? '#a5b4fc' : '#7dd3fc', fontWeight: 700, textTransform: 'uppercase' }}>
-                      {user.role === 'admin' ? 'Admin' : 'Staff'}
-                    </span>
-                  </div>
-                </Link>
-
-                {/* Logout Button */}
-                <button 
-                  onClick={handleLogout} 
-                  className="btn btn-secondary desktop-only-btn" 
-                  style={{ padding: '7px 11px', fontSize: '0.78rem', borderRadius: '9px' }}
-                  title="Sign out"
-                >
-                  <LogOut size={14} />
-                  <span>Logout</span>
-                </button>
-
-                {/* Mobile Menu Hamburger Button */}
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="mobile-hamburger-btn"
-                  style={{
-                    background: mobileMenuOpen ? 'var(--primary-light)' : 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid var(--border-color)',
-                    color: mobileMenuOpen ? 'var(--primary)' : 'var(--text-primary)',
-                    padding: '8px',
-                    borderRadius: '10px',
-                    cursor: 'pointer',
-                    display: 'none',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  title="Menu"
-                >
-                  {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-                </button>
+                </div>
               </>
             ) : (
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -577,8 +686,16 @@ const Navbar = () => {
           .desktop-only-btn {
             display: none !important;
           }
+        }
+        @media (max-width: 640px) {
+          .desktop-search-bar {
+            display: none !important;
+          }
           .mobile-search-btn {
             display: flex !important;
+          }
+          .user-name-block {
+            display: none !important;
           }
         }
         @media (max-width: 640px) {

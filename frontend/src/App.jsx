@@ -1,9 +1,10 @@
-import React, { useContext } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useContext, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
 import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
+import AdminSidebar from './components/AdminSidebar';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 
@@ -54,116 +55,150 @@ const HomeRedirect = () => {
   return <Navigate to="/dashboard" replace />;
 };
 
+function AppLayout() {
+  const { user } = useContext(AuthContext);
+  const location = useLocation();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const authRoutes = ['/login', '/admin-login', '/register', '/admin-register'];
+  const showAdminSidebar = user?.role === 'admin' && !authRoutes.includes(location.pathname);
+
+  const routesElement = (
+    <Routes>
+      {/* Redirect Root Route based on Auth */}
+      <Route path="/" element={<HomeRedirect />} />
+
+      {/* Public Auth Routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/admin-login" element={<AdminLogin />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/admin-register" element={<AdminRegister />} />
+
+      {/* Protected Employee Routes */}
+      <Route 
+        path="/dashboard" 
+        element={
+          <ProtectedRoute>
+            <EmployeeDashboard />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/change-password" 
+        element={
+          <ProtectedRoute>
+            <ChangePassword />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/profile" 
+        element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/attendance" 
+        element={
+          <ProtectedRoute>
+            <Attendance />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/leaves" 
+        element={
+          <ProtectedRoute>
+            <LeaveManagement />
+          </ProtectedRoute>
+        } 
+      />
+
+      {/* Protected Admin Routes */}
+      <Route 
+        path="/admin" 
+        element={
+          <AdminRoute>
+            <AdminDashboard />
+          </AdminRoute>
+        } 
+      />
+      <Route 
+        path="/admin/employees/:id" 
+        element={
+          <AdminRoute>
+            <ViewEmployee />
+          </AdminRoute>
+        } 
+      />
+      <Route 
+        path="/reports" 
+        element={
+          <AdminRoute>
+            <Reports />
+          </AdminRoute>
+        } 
+      />
+      <Route 
+        path="/audit-logs" 
+        element={
+          <AdminRoute>
+            <AuditLogs />
+          </AdminRoute>
+        } 
+      />
+      <Route 
+        path="/settings" 
+        element={
+          <AdminRoute>
+            <Settings />
+          </AdminRoute>
+        } 
+      />
+      <Route 
+        path="/backups" 
+        element={
+          <AdminRoute>
+            <BackupRestore />
+          </AdminRoute>
+        } 
+      />
+
+      {/* Fallback Catch All */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+
+  return (
+    <>
+      <Navbar onToggleAdminSidebar={() => setMobileSidebarOpen(prev => !prev)} />
+      <AIAssistantDrawer />
+      {showAdminSidebar ? (
+        <div className="admin-shell">
+          <AdminSidebar
+            collapsed={sidebarCollapsed}
+            setCollapsed={setSidebarCollapsed}
+            mobileOpen={mobileSidebarOpen}
+            setMobileOpen={setMobileSidebarOpen}
+          />
+          <main className="admin-main-content">
+            {routesElement}
+          </main>
+        </div>
+      ) : (
+        routesElement
+      )}
+    </>
+  );
+}
+
 function AppContent() {
   return (
     <Router>
-      <Navbar />
-      <AIAssistantDrawer />
-      <Routes>
-        {/* Redirect Root Route based on Auth */}
-        <Route path="/" element={<HomeRedirect />} />
-
-        {/* Public Auth Routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/admin-register" element={<AdminRegister />} />
-
-        {/* Protected Employee Routes */}
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute>
-              <EmployeeDashboard />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/change-password" 
-          element={
-            <ProtectedRoute>
-              <ChangePassword />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/profile" 
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/attendance" 
-          element={
-            <ProtectedRoute>
-              <Attendance />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/leaves" 
-          element={
-            <ProtectedRoute>
-              <LeaveManagement />
-            </ProtectedRoute>
-          } 
-        />
-
-        {/* Protected Admin Routes */}
-        <Route 
-          path="/admin" 
-          element={
-            <AdminRoute>
-              <AdminDashboard />
-            </AdminRoute>
-          } 
-        />
-        <Route 
-          path="/admin/employees/:id" 
-          element={
-            <AdminRoute>
-              <ViewEmployee />
-            </AdminRoute>
-          } 
-        />
-        <Route 
-          path="/reports" 
-          element={
-            <AdminRoute>
-              <Reports />
-            </AdminRoute>
-          } 
-        />
-        <Route 
-          path="/audit-logs" 
-          element={
-            <AdminRoute>
-              <AuditLogs />
-            </AdminRoute>
-          } 
-        />
-        <Route 
-          path="/settings" 
-          element={
-            <AdminRoute>
-              <Settings />
-            </AdminRoute>
-          } 
-        />
-        <Route 
-          path="/backups" 
-          element={
-            <AdminRoute>
-              <BackupRestore />
-            </AdminRoute>
-          } 
-        />
-
-        {/* Fallback Catch All */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AppLayout />
     </Router>
   );
 }

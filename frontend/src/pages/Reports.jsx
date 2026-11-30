@@ -80,7 +80,7 @@ const Reports = () => {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       return apiUrl.replace(/\/api\/?$/, '');
     };
-    const socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
+    const socket = io(getSocketUrl(), { transports: ['polling', 'websocket'] });
 
     socket.on('connect', () => {
       console.log('Reports center connected to real-time SocketIO');

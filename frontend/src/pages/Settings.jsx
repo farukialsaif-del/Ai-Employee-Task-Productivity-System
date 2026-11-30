@@ -29,7 +29,7 @@ import { useToast } from '../context/ToastContext';
 
 const Settings = () => {
   const { user } = useContext(AuthContext);
-  const { refreshSettings } = useContext(SettingsContext);
+  const { refreshSettings, updateSettingsLocally } = useContext(SettingsContext);
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -181,6 +181,7 @@ const Settings = () => {
       const res = await api.post('/settings', payload);
       if (res.data?.settings) {
         applySettingsToState(res.data.settings);
+        updateSettingsLocally(res.data.settings);
       }
       await refreshSettings();
       triggerAlert(res.data.message || 'System settings saved successfully!');
@@ -357,6 +358,16 @@ const Settings = () => {
                       <Upload size={16} /> Choose Image File
                       <input type="file" accept="image/*" onChange={handleLogoUpload} style={{ display: 'none' }} />
                     </label>
+                    {companyLogo && (
+                      <button
+                        type="button"
+                        onClick={() => setCompanyLogo(null)}
+                        className="btn btn-secondary"
+                        style={{ padding: '8px 14px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--danger)' }}
+                      >
+                        <X size={16} /> Remove Logo
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -597,11 +608,21 @@ const Settings = () => {
                     <div style={{ fontSize: '0.78125rem', color: 'var(--text-secondary)' }}>
                       Download a full JSON export of all database collections (Users, Tasks, Attendance, Leaves, Audit Logs).
                     </div>
+                    {backup.last_backup && (
+                      <div style={{ fontSize: '0.75rem', color: 'var(--primary)', marginTop: '4px', fontWeight: 600 }}>
+                        Last Backup: {new Date(backup.last_backup).toLocaleString()}
+                      </div>
+                    )}
                   </div>
 
-                  <button type="button" onClick={handleDownloadBackup} className="btn btn-secondary" style={{ padding: '8px 16px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Download size={16} color="var(--primary)" /> Download Backup File
-                  </button>
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={handleDownloadBackup} className="btn btn-secondary" style={{ padding: '8px 16px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Download size={16} color="var(--primary)" /> Download Backup File
+                    </button>
+                    <button type="button" onClick={() => navigate('/backups')} className="btn btn-secondary" style={{ padding: '8px 16px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Database size={16} color="var(--secondary)" /> Backup & Restore Center
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import api from '../services/api';
 import EmployeeFormModal from '../components/EmployeeFormModal';
@@ -50,8 +50,23 @@ import { useToast } from '../context/ToastContext';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState('overview'); // overview, employees, tasks, analytics, predictive
+  const initialTab = searchParams.get('tab') || 'overview';
+  const [activeTab, setActiveTab] = useState(initialTab); // overview, employees, tasks, analytics, predictive
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab') || 'overview';
+    if (tabParam !== activeTab) {
+      setActiveTab(tabParam);
+    }
+    if (tabParam === 'analytics' && !analyticsData) {
+      fetchAnalytics();
+    }
+    if (tabParam === 'predictive' && !predictiveData) {
+      fetchPredictiveInsights();
+    }
+  }, [searchParams]);
 
   // Real-Time Dashboard Stats
   const [stats, setStats] = useState({
@@ -260,7 +275,7 @@ const AdminDashboard = () => {
       // Strip /api suffix to get the server root for SocketIO
       return apiUrl.replace(/\/api\/?$/, '');
     };
-    const socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
+    const socket = io(getSocketUrl(), { transports: ['polling', 'websocket'] });
 
     socket.on('connect', () => {
       console.log('Admin Dashboard connected to SocketIO');
@@ -638,29 +653,30 @@ const AdminDashboard = () => {
       {/* Main Tab Navigation: Modern Segmented Control */}
       <div className="segmented-tabs-bar" style={{ marginBottom: '26px' }}>
         <button
-          onClick={() => setActiveTab('overview')}
+          onClick={() => { setActiveTab('overview'); setSearchParams({ tab: 'overview' }); }}
           className={`segmented-tab-item ${activeTab === 'overview' ? 'active' : ''}`}
         >
           <Activity size={16} /> Overview Stream
         </button>
 
         <button
-          onClick={() => setActiveTab('employees')}
+          onClick={() => { setActiveTab('employees'); setSearchParams({ tab: 'employees' }); }}
           className={`segmented-tab-item ${activeTab === 'employees' ? 'active' : ''}`}
         >
           <Users size={16} /> Staff Directory ({filteredEmployeesList.length})
         </button>
 
         <button
-          onClick={() => setActiveTab('tasks')}
+          onClick={() => { setActiveTab('tasks'); setSearchParams({ tab: 'tasks' }); }}
           className={`segmented-tab-item ${activeTab === 'tasks' ? 'active' : ''}`}
         >
-          <Briefcase size={16} /> Task Backlog ({filteredTasksList.length})
+          <Briefcase size={16} /> Task Routing ({filteredTasksList.length})
         </button>
 
         <button
           onClick={() => {
             setActiveTab('analytics');
+            setSearchParams({ tab: 'analytics' });
             if (!analyticsData) fetchAnalytics();
           }}
           className={`segmented-tab-item ${activeTab === 'analytics' ? 'active' : ''}`}
@@ -671,6 +687,7 @@ const AdminDashboard = () => {
         <button
           onClick={() => {
             setActiveTab('predictive');
+            setSearchParams({ tab: 'predictive' });
             if (!predictiveData) fetchPredictiveInsights();
           }}
           className={`segmented-tab-item ${activeTab === 'predictive' ? 'active' : ''}`}

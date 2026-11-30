@@ -116,7 +116,7 @@ const EmployeeDashboard = () => {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       return apiUrl.replace(/\/api\/?$/, '');
     };
-    const socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
+    const socket = io(getSocketUrl(), { transports: ['polling', 'websocket'] });
 
     socket.on('connect', () => {
       console.log('Employee Dashboard connected to SocketIO');
