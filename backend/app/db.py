@@ -1,12 +1,57 @@
-from pymongo import MongoClient
-from app.config import Config
+import os
+import logging
+from dotenv import load_dotenv
+load_dotenv()
+from pymongo import MongoClient, ASCENDING, DESCENDING
 
-# Establish connection to MongoDB
-client = MongoClient(Config.MONGO_URI)
+MONGO_URI = os.getenv('MONGO_URI', 'mongodb://localhost:27017/employee_productivity_system')
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger('database')
+
+# Connection Pooling & MongoDB Atlas Support
+client = MongoClient(
+    MONGO_URI,
+    maxPoolSize=50,
+    minPoolSize=5,
+    serverSelectionTimeoutMS=5000,
+    retryWrites=True
+)
 
 try:
-    # Resolves database from URI, e.g., employee_productivity_system
     db = client.get_default_database()
 except Exception:
-    # Fallback to local default if no database is specified in the URI
     db = client["employee_productivity_system"]
+
+def initialize_database_indexes():
+    """Initializes MongoDB collection indexes for production query performance optimization."""
+    try:
+        # Users collection indexes
+        db.users.create_index([('email', ASCENDING)], unique=True, sparse=True)
+        db.users.create_index([('emp_id', ASCENDING)], sparse=True)
+        db.users.create_index([('department', ASCENDING)])
+        db.users.create_index([('role', ASCENDING)])
+
+        # Tasks collection indexes
+        db.tasks.create_index([('assigned_to', ASCENDING)])
+        db.tasks.create_index([('status', ASCENDING)])
+        db.tasks.create_index([('priority', ASCENDING)])
+        db.tasks.create_index([('created_at', DESCENDING)])
+
+        # Attendance collection indexes
+        db.attendance.create_index([('user_id', ASCENDING), ('date', ASCENDING)])
+        db.attendance.create_index([('date', DESCENDING)])
+
+        # Leaves collection indexes
+        db.leaves.create_index([('applicant_id', ASCENDING)])
+        db.leaves.create_index([('status', ASCENDING)])
+
+        # Audit logs collection indexes
+        db.audit_logs.create_index([('timestamp', DESCENDING)])
+
+        logger.info("MongoDB database indexes successfully initialized!")
+    except Exception as e:
+        logger.warning(f"Failed to initialize database indexes: {e}")
+
+# Run index initialization
+initialize_database_indexes()

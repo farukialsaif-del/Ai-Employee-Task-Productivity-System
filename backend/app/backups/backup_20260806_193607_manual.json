@@ -1,0 +1,563 @@
+{
+  "metadata": {
+    "timestamp": "2026-08-06T19:36:07.423120+00:00",
+    "backup_type": "manual",
+    "version": "1.0.0",
+    "system": "PROD-ADAPT Enterprise"
+  },
+  "users": [
+    {
+      "_id": "6a5a410edbb9fa8c31a3a5ac",
+      "username": "admin",
+      "fullname": "System Admin",
+      "email": "admin@company.com",
+      "password": "$2b$12$SYCimZzDbNiKHbXjUDhtouwcN9SKPIqCcLCdqYIAsVHzJdPJ53CoS",
+      "phone": "+1 (555) 019-9000",
+      "profile_pic": "",
+      "role": "admin",
+      "department": "Administration",
+      "position": "System Administrator",
+      "skills": [
+        "management",
+        "devops",
+        "security"
+      ],
+      "productivity_score": 0.95,
+      "created_at": "2026-07-17T14:49:50.658000",
+      "reset_token": null,
+      "reset_token_exp": null,
+      "last_login": "2026-08-06T17:25:09.084000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5ad",
+      "username": "alice",
+      "fullname": "Alice Smith",
+      "email": "alice@company.com",
+      "password": "$2b$12$6begBYFun/VbmtNN0o3UHe9bqv.n2WCaoez5rNOGzC9PE1rG8suaG",
+      "phone": "+1 (555) 019-0001",
+      "profile_pic": "",
+      "role": "employee",
+      "department": "Engineering",
+      "position": "Frontend Developer",
+      "skills": [
+        "react",
+        "javascript",
+        "css",
+        "html",
+        "git"
+      ],
+      "productivity_score": 0.493,
+      "created_at": "2026-06-27T14:49:50.658000",
+      "reset_token": null,
+      "reset_token_exp": null,
+      "productivity_classification": "Needs Improvement",
+      "productivity_score_raw": 49.3
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5ae",
+      "username": "bob",
+      "fullname": "Bob Johnson",
+      "email": "bob@company.com",
+      "password": "$2b$12$j/7tNvV/q6LqDYHqV.sbj.rNUrMV4A/5/M8.0WShdmPtoFTqTdzX.",
+      "phone": "+1 (555) 019-0002",
+      "profile_pic": "",
+      "role": "employee",
+      "department": "Engineering",
+      "position": "Backend Developer",
+      "skills": [
+        "python",
+        "flask",
+        "mongodb",
+        "sql",
+        "docker"
+      ],
+      "productivity_score": 0.617,
+      "created_at": "2026-06-27T14:49:50.658000",
+      "reset_token": null,
+      "reset_token_exp": null,
+      "productivity_classification": "Average",
+      "productivity_score_raw": 61.7
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5af",
+      "username": "charlie",
+      "fullname": "Charlie Brown",
+      "email": "charlie@company.com",
+      "password": "$2b$12$zsjMy2R3q3xOHgxGLnG7l.F7sN7HiEwWPLSvnfGZIY5tH/zevepYG",
+      "phone": "+1 (555) 019-0003",
+      "profile_pic": "",
+      "role": "employee",
+      "department": "Product",
+      "position": "Fullstack Developer",
+      "skills": [
+        "python",
+        "react",
+        "flask",
+        "javascript"
+      ],
+      "productivity_score": 0.35200000000000004,
+      "created_at": "2026-06-27T14:49:50.658000",
+      "reset_token": null,
+      "reset_token_exp": null,
+      "productivity_classification": "Needs Improvement",
+      "productivity_score_raw": 35.2
+    },
+    {
+      "_id": "6a5a4531dbb9fa8c31a3a5b7",
+      "username": "Alsaif_faruki",
+      "email": "farukialsaif@gmail.com",
+      "password": "$2b$12$OVa8yUC6H0ay9G31CRJAj.PTr/Gb765ZZ1xpp5MLpbKpKVoPg3PKO",
+      "role": "admin",
+      "department": "CSE",
+      "position": "CD",
+      "created_at": "2026-07-17T15:07:29.315000",
+      "reset_token": null,
+      "reset_token_exp": null
+    },
+    {
+      "_id": "6a74e227d3ef970fac430677",
+      "username": "bakadmin",
+      "fullname": "Backup Admin",
+      "email": "bak.admin@company.com",
+      "password": "$2b$12$lAYQEJ0E0jv6F84Y3e0ADO04k8gcIQ/gTie1brhLzj4mDQQv7Q.J.",
+      "role": "admin",
+      "status": "Active"
+    },
+    {
+      "_id": "6a74e227d3ef970fac430678",
+      "username": "bakemp",
+      "fullname": "Backup Employee",
+      "email": "bak.emp@company.com",
+      "password": "$2b$12$iEZJy9PgL4sXxQfr5CBXeecEOE5KMcaw6UySlTujOhOl6jx7Yd5Ee",
+      "role": "employee",
+      "status": "Active"
+    }
+  ],
+  "tasks": [
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b0",
+      "title": "Implement Frontend Auth Layouts",
+      "description": "Create login, register, and reset screens with glassmorphism CSS styling.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5ad",
+      "deadline": "2026-07-19",
+      "priority": "high",
+      "required_skills": [
+        "react",
+        "css",
+        "javascript"
+      ],
+      "status": "accepted",
+      "progress": 45,
+      "rejection_reason": null,
+      "created_at": "2026-07-14T14:49:50.658000",
+      "updated_at": "2026-07-16T14:49:50.658000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b1",
+      "title": "Optimize CSS Transitions",
+      "description": "Refine hover animations and keyframes across global buttons and forms.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5ad",
+      "deadline": "2026-07-15",
+      "priority": "low",
+      "required_skills": [
+        "css",
+        "html"
+      ],
+      "status": "completed",
+      "progress": 100,
+      "rejection_reason": null,
+      "created_at": "2026-07-12T14:49:50.658000",
+      "updated_at": "2026-07-15T14:49:50.658000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b2",
+      "title": "Setup MongoDB Client Scaffolding",
+      "description": "Configure PyMongo connections and database seed actions.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5ae",
+      "deadline": "2026-07-16",
+      "priority": "medium",
+      "required_skills": [
+        "python",
+        "mongodb"
+      ],
+      "status": "completed",
+      "progress": 100,
+      "rejection_reason": null,
+      "created_at": "2026-07-13T14:49:50.658000",
+      "updated_at": "2026-07-16T14:49:50.658000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b3",
+      "title": "Implement JWT Decoding Decorators",
+      "description": "Protect REST endpoints with Authorization bearer checks.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5ae",
+      "deadline": "2026-07-14",
+      "priority": "high",
+      "required_skills": [
+        "python",
+        "flask"
+      ],
+      "status": "completed",
+      "progress": 100,
+      "rejection_reason": null,
+      "created_at": "2026-07-11T14:49:50.658000",
+      "updated_at": "2026-07-14T14:49:50.658000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b4",
+      "title": "Deploy Docker Containers",
+      "description": "Scaffold Dockerfile and docker-compose configurations.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5ae",
+      "deadline": "2026-07-23",
+      "priority": "medium",
+      "required_skills": [
+        "docker"
+      ],
+      "status": "pending",
+      "progress": 0,
+      "rejection_reason": null,
+      "created_at": "2026-07-16T14:49:50.658000",
+      "updated_at": "2026-07-16T14:49:50.658000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b5",
+      "title": "Integrate Search Bar API",
+      "description": "Connect real-time debounce fields to filter employee listings.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5af",
+      "deadline": "2026-07-16",
+      "priority": "medium",
+      "required_skills": [
+        "react",
+        "flask"
+      ],
+      "status": "completed",
+      "progress": 100,
+      "rejection_reason": null,
+      "created_at": "2026-07-13T14:49:50.658000",
+      "updated_at": "2026-07-16T14:49:50.658000"
+    },
+    {
+      "_id": "6a5a410fdbb9fa8c31a3a5b6",
+      "title": "Setup SMTP Email Server Configs",
+      "description": "Establish connection weights for automated password reset dispatch.",
+      "assigned_to": "6a5a410fdbb9fa8c31a3a5af",
+      "deadline": "2026-07-18",
+      "priority": "high",
+      "required_skills": [
+        "python"
+      ],
+      "status": "rejected",
+      "progress": 0,
+      "rejection_reason": "SMTP server credentials are not provisioned in local environment variables.",
+      "created_at": "2026-07-15T14:49:50.658000",
+      "updated_at": "2026-07-16T14:49:50.658000"
+    },
+    {
+      "_id": "6a74d72d6a54bb8b46d88bec",
+      "title": "High Priority Mission Critical Task",
+      "description": "Deliver core feature before sprint deadline",
+      "assigned_to": "6a74d72d6a54bb8b46d88beb",
+      "deadline": "2026-08-15",
+      "priority": "high",
+      "complexity": "medium",
+      "required_skills": [],
+      "status": "accepted",
+      "progress": 75,
+      "rejection_reason": null,
+      "created_at": "2026-08-06T18:49:17.276000",
+      "updated_at": "2026-08-06T18:49:17.362000",
+      "comments": [
+        {
+          "id": "6a74d72d6a54bb8b46d88bed",
+          "text": "Initial progress update on task requirements.",
+          "user_name": "Task Employee",
+          "user_role": "employee",
+          "created_at": "2026-08-06T18:49:17.286514+00:00"
+        }
+      ],
+      "history": [
+        {
+          "action": "Comment Added",
+          "user_name": "Task Employee",
+          "details": "Posted comment: \"Initial progress update on task requirements.\"",
+          "timestamp": "2026-08-06T18:49:17.286514+00:00"
+        },
+        {
+          "action": "Attachment Uploaded",
+          "user_name": "Task Employee",
+          "details": "Uploaded file: 'specification_doc.pdf'",
+          "timestamp": "2026-08-06T18:49:17.339850+00:00"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "6a74d72d6a54bb8b46d88bee",
+          "filename": "specification_doc.pdf",
+          "file_data": "data:application/pdf;base64,KVY0d1NFRlRRVnNn",
+          "uploaded_by": "Task Employee",
+          "uploaded_at": "2026-08-06T18:49:17.339850+00:00"
+        }
+      ]
+    },
+    {
+      "_id": "6a74d85bd80c88b360bea297",
+      "title": "High Prio Task Completed",
+      "assigned_to": "6a74d85bd80c88b360bea296",
+      "status": "completed",
+      "priority": "high",
+      "created_at": "2026-08-05T18:54:19.555000",
+      "updated_at": "2026-08-06T18:54:19.555000"
+    },
+    {
+      "_id": "6a74d85bd80c88b360bea298",
+      "title": "Pending Overdue Task",
+      "assigned_to": "6a74d85bd80c88b360bea296",
+      "status": "pending",
+      "priority": "medium",
+      "deadline": "2026-08-05T18:54:19.555492+00:00",
+      "created_at": "2026-08-05T18:54:19.555000"
+    }
+  ],
+  "attendance": [],
+  "leaves": [],
+  "audit_logs": [
+    {
+      "_id": "6a74e189afda1765cd2eaaa5",
+      "user_id": "6a74e188afda1765cd2eaaa2",
+      "user_name": "Settings Admin",
+      "user_email": "set.admin@company.com",
+      "role": "admin",
+      "action": "Settings Updated",
+      "details": "System settings updated by Administrator.",
+      "ip_address": "127.0.0.1",
+      "date": "2026-08-06",
+      "time": "19:33:29",
+      "created_at": "2026-08-06T19:33:29.113000"
+    },
+    {
+      "_id": "6a74e189afda1765cd2eaaa6",
+      "user_id": "6a74e188afda1765cd2eaaa2",
+      "user_name": "Settings Admin",
+      "user_email": "set.admin@company.com",
+      "role": "admin",
+      "action": "Logo Uploaded",
+      "details": "Company logo updated.",
+      "ip_address": "127.0.0.1",
+      "date": "2026-08-06",
+      "time": "19:33:29",
+      "created_at": "2026-08-06T19:33:29.117000"
+    },
+    {
+      "_id": "6a74e189afda1765cd2eaaa7",
+      "user_id": "6a74e188afda1765cd2eaaa2",
+      "user_name": "Settings Admin",
+      "user_email": "set.admin@company.com",
+      "role": "admin",
+      "action": "Database Backup Downloaded",
+      "details": "Manual system database backup generated.",
+      "ip_address": "127.0.0.1",
+      "date": "2026-08-06",
+      "time": "19:33:29",
+      "created_at": "2026-08-06T19:33:29.184000"
+    }
+  ],
+  "settings": [
+    {
+      "_id": "6a74e189afda1765cd2eaaa4",
+      "company_name": "ACME Tech Solutions",
+      "company_logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "username": "your-email@gmail.com",
+        "password": "your-app-password",
+        "sender_email": "no-reply@company.com",
+        "use_tls": true,
+        "use_ssl": false
+      },
+      "password_policy": {
+        "min_length": 8,
+        "require_uppercase": true,
+        "require_digit": true,
+        "require_special": true
+      },
+      "session_timeout": 90,
+      "theme": "dark",
+      "language": "en",
+      "notifications": {
+        "email_alerts": true,
+        "socket_alerts": true,
+        "desktop_alerts": true
+      },
+      "backup": {
+        "auto_backup_frequency": "daily",
+        "last_backup": "2026-08-06T19:33:29.164794+00:00"
+      },
+      "key": "system_settings",
+      "created_at": "2026-08-06T19:33:29.055000",
+      "updated_at": "2026-08-06T19:33:29.117000"
+    }
+  ],
+  "notifications": [
+    {
+      "_id": "6a74da6e1ac0ba39601818f6",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Task Assigned",
+      "message": "Task assigned to user",
+      "type": "info",
+      "event_type": "task_assigned",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.017000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818f7",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Task Updated",
+      "message": "Task progress updated",
+      "type": "info",
+      "event_type": "task_updated",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.064000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818f8",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Task Completed",
+      "message": "Task status set to completed",
+      "type": "success",
+      "event_type": "task_completed",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.065000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818f9",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Task Deadline",
+      "message": "Task deadline approaching",
+      "type": "warning",
+      "event_type": "task_deadline",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.065000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818fa",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Employee Created",
+      "message": "New employee account registered",
+      "type": "info",
+      "event_type": "employee_created",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.066000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818fb",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Password Changed",
+      "message": "Account password modified",
+      "type": "warning",
+      "event_type": "password_changed",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.066000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818fc",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Admin Login",
+      "message": "Admin signed in",
+      "type": "info",
+      "event_type": "admin_login",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.067000"
+    },
+    {
+      "_id": "6a74da6e1ac0ba39601818fd",
+      "user_id": "6a74da6e1ac0ba39601818f5",
+      "title": "Employee Login",
+      "message": "Employee signed in",
+      "type": "info",
+      "event_type": "employee_login",
+      "read": false,
+      "created_at": "2026-08-06T19:03:10.067000"
+    },
+    {
+      "_id": "6a74de36aca5107b81ecfbdd",
+      "user_id": "all",
+      "title": "New Leave Request Applied",
+      "message": "Employee 'Leave Employee' applied for 3 day(s) of Sick Leave (2026-08-20 to 2026-08-22).",
+      "type": "info",
+      "event_type": "leave_applied",
+      "read": false,
+      "created_at": "2026-08-06T19:19:18.233000"
+    },
+    {
+      "_id": "6a74de3baca5107b81ecfbdf",
+      "user_id": "all",
+      "title": "New Leave Request Applied",
+      "message": "Employee 'Leave Employee' applied for 1 day(s) of Casual Leave (2026-09-01 to 2026-09-01).",
+      "type": "info",
+      "event_type": "leave_applied",
+      "read": false,
+      "created_at": "2026-08-06T19:19:23.287000"
+    },
+    {
+      "_id": "6a74de3faca5107b81ecfbe0",
+      "user_id": "6a74de36aca5107b81ecfbdb",
+      "title": "Leave Request Cancelled",
+      "message": "Leave request for Casual Leave (2026-09-01) was cancelled.",
+      "type": "warning",
+      "event_type": "leave_cancelled",
+      "read": false,
+      "created_at": "2026-08-06T19:19:27.109000"
+    },
+    {
+      "_id": "6a74de46aca5107b81ecfbe1",
+      "user_id": "6a74de36aca5107b81ecfbdb",
+      "title": "Leave Request Approved! \ud83c\udf89",
+      "message": "Your Sick Leave (2026-08-20 to 2026-08-22) has been APPROVED by Admin.",
+      "type": "success",
+      "event_type": "leave_approved",
+      "read": false,
+      "created_at": "2026-08-06T19:19:34.618000"
+    },
+    {
+      "_id": "6a74de63c6d8cb8998dc0689",
+      "user_id": "all",
+      "title": "New Leave Request Applied",
+      "message": "Employee 'Leave Employee' applied for 3 day(s) of Sick Leave (2026-08-20 to 2026-08-22).",
+      "type": "info",
+      "event_type": "leave_applied",
+      "read": false,
+      "created_at": "2026-08-06T19:20:03.304000"
+    },
+    {
+      "_id": "6a74de67c6d8cb8998dc068b",
+      "user_id": "all",
+      "title": "New Leave Request Applied",
+      "message": "Employee 'Leave Employee' applied for 1 day(s) of Casual Leave (2026-09-01 to 2026-09-01).",
+      "type": "info",
+      "event_type": "leave_applied",
+      "read": false,
+      "created_at": "2026-08-06T19:20:07.915000"
+    },
+    {
+      "_id": "6a74de6cc6d8cb8998dc068c",
+      "user_id": "6a74de63c6d8cb8998dc0687",
+      "title": "Leave Request Cancelled",
+      "message": "Leave request for Casual Leave (2026-09-01) was cancelled.",
+      "type": "warning",
+      "event_type": "leave_cancelled",
+      "read": false,
+      "created_at": "2026-08-06T19:20:12.534000"
+    },
+    {
+      "_id": "6a74de73c6d8cb8998dc068d",
+      "user_id": "6a74de63c6d8cb8998dc0687",
+      "title": "Leave Request Approved!",
+      "message": "Your Sick Leave (2026-08-20 to 2026-08-22) has been APPROVED by Admin.",
+      "type": "success",
+      "event_type": "leave_approved",
+      "read": false,
+      "created_at": "2026-08-06T19:20:19.900000"
+    }
+  ]
+}

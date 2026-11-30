@@ -227,7 +227,18 @@ const ViewEmployee = () => {
             <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)', textShadow: '0 0 10px var(--primary-glow)', margin: '6px 0 2px' }}>
               {stats.productivity_score}%
             </div>
-            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Dynamically calculated</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>AI Level:</span>
+              <span style={{
+                fontSize: '0.75rem',
+                fontWeight: 800,
+                color: stats.productivity_classification === 'Excellent' ? 'var(--success)' : 
+                       stats.productivity_classification === 'Good' ? 'var(--secondary)' : 
+                       stats.productivity_classification === 'Average' ? 'var(--warning)' : 'var(--danger)'
+              }}>
+                {stats.productivity_classification || 'Average'}
+              </span>
+            </div>
           </div>
 
           <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>

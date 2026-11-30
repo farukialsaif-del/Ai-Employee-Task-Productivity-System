@@ -4,3 +4,12 @@ python-dotenv==1.0.1
 PyJWT==2.8.0
 bcrypt==4.1.3
 Flask-CORS==4.0.1
+scikit-learn
+numpy
+pandas
+reportlab
+flask-socketio
+google-auth
+requests
+gunicorn==22.0.0
+eventlet==0.36.1

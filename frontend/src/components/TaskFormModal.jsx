@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Briefcase, Save, Sparkles, Loader } from 'lucide-react';
+import { X, Briefcase, Save, Sparkles, Loader, Check, CheckCircle2, UserCheck, RefreshCw } from 'lucide-react';
 import api from '../services/api';
 
 const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
@@ -8,12 +8,15 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
   const [assignedTo, setAssignedTo] = useState('');
   const [deadline, setDeadline] = useState('');
   const [priority, setPriority] = useState('medium');
+  const [complexity, setComplexity] = useState('medium');
+  const [predictedPriority, setPredictedPriority] = useState(null);
   const [status, setStatus] = useState('pending');
   const [requiredSkills, setRequiredSkills] = useState('');
   
   // AI Engine states
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiResult, setAiResult] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
+  const [aiAccepted, setAiAccepted] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -25,6 +28,7 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
       setAssignedTo(task.assigned_to || '');
       setDeadline(task.deadline ? task.deadline.split('T')[0] : '');
       setPriority(task.priority || 'medium');
+      setComplexity(task.complexity || 'medium');
       setStatus(task.status || 'pending');
       setRequiredSkills(task.required_skills ? task.required_skills.join(', ') : '');
     } else {
@@ -33,48 +37,56 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
       setAssignedTo('');
       setDeadline('');
       setPriority('medium');
+      setComplexity('medium');
       setStatus('pending');
       setRequiredSkills('');
     }
-    setAiResult(null);
+    setRecommendations([]);
+    setAiAccepted(false);
     setError(null);
   }, [task, isOpen]);
 
-  if (!isOpen) return null;
-
-  const handleAiAutoAssign = async () => {
+  // Real-Time AI Recommendation Calculation
+  const fetchAiRecommendations = async () => {
     setAiLoading(true);
-    setAiResult(null);
     setError(null);
-
-    // Prepare hypothetical task details
-    const payload = {
-      required_skills: requiredSkills,
-      priority,
-      deadline: deadline || null
-    };
-
     try {
-      const res = await api.post('/tasks/recommend', payload);
-      const recs = res.data.recommendations;
+      const res = await api.post('/tasks/recommend', {
+        required_skills: requiredSkills,
+        priority,
+        deadline: deadline || null
+      });
+      const recs = res.data.recommendations || [];
+      setRecommendations(recs);
       
-      if (recs && recs.length > 0) {
-        const topCandidate = recs[0];
-        // Automatically select the best candidate
-        setAssignedTo(topCandidate.employee_id);
-        setAiResult({
-          username: topCandidate.username,
-          score: topCandidate.score,
-          reason: topCandidate.reason
-        });
-      } else {
-        setError('AI Engine: No eligible employee candidates found to assign.');
+      // Automatically highlight top recommendation if unassigned
+      if (recs.length > 0 && !assignedTo) {
+        setAssignedTo(recs[0].employee_id);
+        setAiAccepted(true);
       }
     } catch (err) {
-      setError('AI Engine: Failed to calculate task recommendation scores.');
+      console.error("Failed to load AI recommendations:", err);
     } finally {
       setAiLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (isOpen && !task) {
+      fetchAiRecommendations();
+    }
+  }, [isOpen, priority, deadline, requiredSkills]);
+
+  if (!isOpen) return null;
+
+  const handleAcceptRecommendation = (candidateId) => {
+    setAssignedTo(candidateId);
+    setAiAccepted(true);
+  };
+
+  const handleRejectRecommendation = () => {
+    setAssignedTo('');
+    setAiAccepted(false);
   };
 
   const handleSubmit = async (e) => {
@@ -92,6 +104,7 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
       assigned_to: assignedTo || null,
       deadline: deadline || null,
       priority,
+      complexity,
       required_skills: skillsArray
     };
 
@@ -115,11 +128,13 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
     }
   };
 
+  const topCandidate = recommendations.length > 0 ? recommendations[0] : null;
+
   return (
     <div className="modal-overlay">
-      <div className="modal-content glass-panel" style={{ border: '1px solid var(--border-color)', maxWidth: '520px' }}>
+      <div className="modal-content glass-panel" style={{ border: '1px solid var(--border-color)', maxWidth: '540px', padding: '28px', borderRadius: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, fontWeight: 800 }}>
             <Briefcase size={20} color="var(--primary)" />
             {task ? 'Edit Task Settings' : 'Create & Assign Task'}
           </h3>
@@ -133,7 +148,7 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
             background: 'rgba(239, 68, 68, 0.1)',
             color: 'var(--danger)',
             padding: '10px 14px',
-            borderRadius: '8px',
+            borderRadius: '10px',
             fontSize: '0.8125rem',
             border: '1px solid rgba(239, 68, 68, 0.2)',
             marginBottom: '16px'
@@ -143,32 +158,36 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
         )}
 
         <form onSubmit={handleSubmit}>
+          
+          {/* Task Title */}
           <div className="form-group">
-            <label className="form-label">Task Title</label>
+            <label className="form-label" style={{ fontWeight: 600 }}>Task Title</label>
             <input
               type="text"
               className="form-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Implement REST Endpoints"
+              placeholder="e.g. Implement Multi-Factor Auth Engine"
               required
             />
           </div>
 
+          {/* Description */}
           <div className="form-group">
-            <label className="form-label">Task Description</label>
+            <label className="form-label" style={{ fontWeight: 600 }}>Task Description</label>
             <textarea
               className="form-input"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe scope, context, or expected results..."
+              placeholder="Describe deliverables, requirements, or scope..."
               rows={2}
               style={{ resize: 'vertical' }}
             />
           </div>
 
+          {/* Skills & Deadline & Priority */}
           <div className="form-group">
-            <label className="form-label">Required Skills (Comma Separated)</label>
+            <label className="form-label" style={{ fontWeight: 600 }}>Required Skills (Comma-separated)</label>
             <input
               type="text"
               className="form-input"
@@ -178,9 +197,9 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
             />
           </div>
 
-          <div className="stats-grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Deadline</label>
+              <label className="form-label" style={{ fontWeight: 600 }}>Deadline Date</label>
               <input
                 type="date"
                 className="form-input"
@@ -188,8 +207,9 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
                 onChange={(e) => setDeadline(e.target.value)}
               />
             </div>
+
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Priority</label>
+              <label className="form-label" style={{ fontWeight: 600 }}>Task Priority</label>
               <select
                 className="form-input"
                 value={priority}
@@ -203,27 +223,73 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
             </div>
           </div>
 
-          <div className="form-group" style={{ position: 'relative' }}>
+          {/* Top AI Candidate Recommendation Card */}
+          {topCandidate && (
+            <div style={{
+              background: 'rgba(99, 102, 241, 0.08)',
+              border: '1px solid rgba(99, 102, 241, 0.25)',
+              borderRadius: '16px',
+              padding: '16px',
+              marginBottom: '18px'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <Sparkles size={14} color="var(--primary)" /> Top AI Candidate Recommendation
+                </span>
+                <span style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  background: 'rgba(34, 197, 94, 0.15)',
+                  color: 'var(--success)',
+                  padding: '3px 8px',
+                  borderRadius: '10px'
+                }}>
+                  {topCandidate.score}% Match Score
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                <UserCheck size={18} color="var(--secondary)" />
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{topCandidate.username}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    {topCandidate.department} • Workload: {topCandidate.workload} active tasks • Completed: {topCandidate.completed_tasks_count} tasks • Score: {topCandidate.productivity_score}%
+                  </div>
+                </div>
+              </div>
+
+              {/* Accept / Reject Buttons for AI Recommendation */}
+              <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleAcceptRecommendation(topCandidate.employee_id)}
+                  className={`btn ${assignedTo === topCandidate.employee_id ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ flex: 1, padding: '6px 12px', fontSize: '0.75rem', borderRadius: '8px', fontWeight: 700 }}
+                >
+                  <Check size={12} /> {assignedTo === topCandidate.employee_id ? '✓ AI Candidate Accepted' : 'Accept AI Candidate'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRejectRecommendation}
+                  className="btn btn-secondary"
+                  style={{ padding: '6px 12px', fontSize: '0.75rem', borderRadius: '8px', color: 'var(--danger)' }}
+                >
+                  Reject & Pick Manually
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Manual Task Assignment (Dropdown Preserved) */}
+          <div className="form-group">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-              <label className="form-label">Assign Employee</label>
-              <button 
-                type="button" 
-                onClick={handleAiAutoAssign} 
-                className="btn btn-secondary" 
-                style={{ 
-                  padding: '4px 10px', 
-                  fontSize: '0.75rem', 
-                  borderColor: 'rgba(99, 102, 241, 0.3)',
-                  color: 'var(--primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  borderRadius: '6px'
-                }}
-                disabled={aiLoading}
+              <label className="form-label" style={{ fontWeight: 600, marginBottom: 0 }}>Assign Employee (Manual Override)</label>
+              <button
+                type="button"
+                onClick={fetchAiRecommendations}
+                style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.72rem', cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}
               >
-                {aiLoading ? <Loader size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                {aiLoading ? 'Analyzing...' : 'AI Auto-Assign'}
+                <RefreshCw size={10} /> Recalculate AI Scores
               </button>
             </div>
             
@@ -232,42 +298,24 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
               value={assignedTo}
               onChange={(e) => {
                 setAssignedTo(e.target.value);
-                setAiResult(null); // Clear recommendation status if manual select
+                setAiAccepted(false);
               }}
               style={{ background: 'rgba(15, 23, 42, 0.9)' }}
             >
-              <option value="">-- Unassigned --</option>
+              <option value="">-- Manual Select Employee --</option>
               {employees
                 .filter((emp) => emp.role === 'employee')
                 .map((emp) => (
                   <option key={emp.id} value={emp.id}>
-                    {emp.username} ({emp.department} - {emp.position})
+                    {emp.fullname || emp.username} ({emp.department} - {emp.position})
                   </option>
                 ))}
             </select>
-
-            {/* AI Recommendation Feedback */}
-            {aiResult && (
-              <div style={{
-                marginTop: '8px',
-                background: 'rgba(6, 182, 212, 0.1)',
-                border: '1px solid rgba(6, 182, 212, 0.2)',
-                borderRadius: '8px',
-                padding: '8px 12px',
-                fontSize: '0.75rem',
-                color: 'var(--secondary)'
-              }}>
-                <strong>⚡ Selected Best Candidate: {aiResult.username} ({aiResult.score}% match)</strong>
-                <p style={{ color: 'var(--text-secondary)', marginTop: '2px', fontSize: '0.7rem' }}>
-                  Reason: {aiResult.reason}
-                </p>
-              </div>
-            )}
           </div>
 
           {task && (
             <div className="form-group">
-              <label className="form-label">Task Status</label>
+              <label className="form-label" style={{ fontWeight: 600 }}>Task Status</label>
               <select
                 className="form-input"
                 value={status}
@@ -275,9 +323,9 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
                 style={{ background: 'rgba(15, 23, 42, 0.9)' }}
               >
                 <option value="pending">Pending Acceptance</option>
-                <option value="accepted">Accepted / In Progress</option>
-                <option value="rejected">Rejected</option>
+                <option value="accepted">In Progress / Accepted</option>
                 <option value="completed">Completed</option>
+                <option value="rejected">Cancelled / Rejected</option>
               </select>
             </div>
           )}
@@ -288,19 +336,11 @@ const TaskFormModal = ({ isOpen, onClose, task, employees, onSave }) => {
             </button>
             <button type="submit" className="btn btn-primary" disabled={loading}>
               <Save size={16} />
-              {loading ? 'Saving...' : 'Save Task'}
+              {loading ? 'Saving Task...' : 'Save Task Assignment'}
             </button>
           </div>
         </form>
       </div>
-      <style>{`
-        .animate-spin {
-          animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 };

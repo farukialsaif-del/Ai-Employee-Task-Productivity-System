@@ -20,7 +20,7 @@ def check_password(hashed: str, password: str) -> bool:
         return False
 
 def generate_jwt(user_id: str, role: str) -> str:
-    """Generates a JWT token for the user with an expiration of 24 hours."""
+    """Generates a secure JWT token for the user with an expiration of 24 hours."""
     payload = {
         'sub': str(user_id),
         'role': role,
@@ -40,7 +40,7 @@ def decode_jwt(token: str) -> dict:
         return None
 
 def login_required(f):
-    """Decorator to require JWT authentication on endpoints."""
+    """Decorator to require JWT authentication and active account status on endpoints."""
     @wraps(f)
     def decorated(*args, **kwargs):
         auth_header = request.headers.get('Authorization')
@@ -57,18 +57,26 @@ def login_required(f):
             
         payload = decode_jwt(token)
         if not payload:
-            return jsonify({'message': 'Invalid or expired token'}), 401
+            return jsonify({'message': 'Session expired or invalid token. Please log in again.'}), 401
             
+        sub_str = str(payload['sub'])
+        user = None
         try:
-            user_id = ObjectId(payload['sub'])
+            user = db.users.find_one({'_id': ObjectId(sub_str)})
         except Exception:
-            return jsonify({'message': 'Invalid user ID format in token'}), 401
-            
-        user = db.users.find_one({'_id': user_id})
+            pass
         if not user:
-            return jsonify({'message': 'User not found or account deactivated'}), 401
+            user = db.users.find_one({'_id': sub_str})
+
+        if not user:
+            return jsonify({'message': 'User account not found or deactivated'}), 401
+
+        # Security Requirement: Instant Account Status Enforcement
+        if user.get('status') == 'Inactive':
+            return jsonify({'message': 'Your account has been disabled or is inactive. Access denied.'}), 403
             
         # Clean sensitive details like password hash
+        user['id'] = str(user['_id'])
         user['_id'] = str(user['_id'])
         if 'password' in user:
             del user['password']
@@ -83,6 +91,16 @@ def admin_required(f):
     @login_required
     def decorated(*args, **kwargs):
         if g.user.get('role') != 'admin':
-            return jsonify({'message': 'Admin privileges required to perform this action'}), 403
+            return jsonify({'message': 'Access Denied (403 Forbidden): Admin privileges required to access this resource.'}), 403
+        return f(*args, **kwargs)
+    return decorated
+
+def employee_required(f):
+    """Decorator to require employee or admin role on endpoints."""
+    @wraps(f)
+    @login_required
+    def decorated(*args, **kwargs):
+        if g.user.get('role') not in ['employee', 'admin']:
+            return jsonify({'message': 'Access Denied (403 Forbidden): Employee privileges required.'}), 403
         return f(*args, **kwargs)
     return decorated

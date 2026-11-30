@@ -10,3 +10,11 @@ class Config:
     JWT_SECRET = os.getenv("JWT_SECRET", "supersecretkeychangeinproduction")
     FLASK_ENV = os.getenv("FLASK_ENV", "development")
     DEBUG = FLASK_ENV == "development"
+
+    # Google OAuth Settings
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+
+    # CORS — comma-separated list of allowed frontend origins, or '*' for flexible local/preview development
+    _raw_origins = os.getenv("ALLOWED_ORIGINS")
+    ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()] if _raw_origins else "*"
+

@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 const AdminRoute = ({ children }) => {
-  const { user, loading } = useContext(AuthContext);
+  const { user, loading, setSessionMessage } = useContext(AuthContext);
 
   if (loading) {
     return (
@@ -37,8 +37,11 @@ const AdminRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
+  // Security Requirement: Block Non-Admin access to Admin pages & display Unauthorized message
   if (user.role !== 'admin') {
-    // Redirect non-admins to the standard employee dashboard
+    if (setSessionMessage) {
+      setSessionMessage('Unauthorized Access (403 Forbidden): Only administrators are permitted to view Admin pages.');
+    }
     return <Navigate to="/dashboard" replace />;
   }
 

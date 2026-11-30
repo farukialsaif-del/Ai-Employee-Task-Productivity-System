@@ -1,19 +1,29 @@
 import React, { useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
+import { SettingsProvider } from './context/SettingsContext';
+import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 
 // Pages
 import Login from './pages/Login';
+import AdminLogin from './pages/AdminLogin';
 import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
+import AdminRegister from './pages/AdminRegister';
 import ChangePassword from './pages/ChangePassword';
 import EmployeeDashboard from './pages/EmployeeDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import ViewEmployee from './pages/ViewEmployee';
+import Profile from './pages/Profile';
+import Reports from './pages/Reports';
+import Attendance from './pages/Attendance';
+import LeaveManagement from './pages/LeaveManagement';
+import AuditLogs from './pages/AuditLogs';
+import Settings from './pages/Settings';
+import BackupRestore from './pages/BackupRestore';
+import AIAssistantDrawer from './components/AIAssistantDrawer';
 
 const HomeRedirect = () => {
   const { user, loading } = useContext(AuthContext);
@@ -48,15 +58,16 @@ function AppContent() {
   return (
     <Router>
       <Navbar />
+      <AIAssistantDrawer />
       <Routes>
         {/* Redirect Root Route based on Auth */}
         <Route path="/" element={<HomeRedirect />} />
 
         {/* Public Auth Routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route path="/admin-register" element={<AdminRegister />} />
 
         {/* Protected Employee Routes */}
         <Route 
@@ -72,6 +83,30 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <ChangePassword />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/profile" 
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/attendance" 
+          element={
+            <ProtectedRoute>
+              <Attendance />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/leaves" 
+          element={
+            <ProtectedRoute>
+              <LeaveManagement />
             </ProtectedRoute>
           } 
         />
@@ -93,6 +128,38 @@ function AppContent() {
             </AdminRoute>
           } 
         />
+        <Route 
+          path="/reports" 
+          element={
+            <AdminRoute>
+              <Reports />
+            </AdminRoute>
+          } 
+        />
+        <Route 
+          path="/audit-logs" 
+          element={
+            <AdminRoute>
+              <AuditLogs />
+            </AdminRoute>
+          } 
+        />
+        <Route 
+          path="/settings" 
+          element={
+            <AdminRoute>
+              <Settings />
+            </AdminRoute>
+          } 
+        />
+        <Route 
+          path="/backups" 
+          element={
+            <AdminRoute>
+              <BackupRestore />
+            </AdminRoute>
+          } 
+        />
 
         {/* Fallback Catch All */}
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -103,9 +170,13 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <SettingsProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <AppContent />
+        </ToastProvider>
+      </AuthProvider>
+    </SettingsProvider>
   );
 }
 

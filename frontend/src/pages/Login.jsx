@@ -1,12 +1,13 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { LogIn, Key, Mail } from 'lucide-react';
+import { LogIn, Key, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const { login, user, error, setError } = useContext(AuthContext);
+  const [showPassword, setShowPassword] = useState(false);
+  const { login, user, error, setError, sessionMessage } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -26,7 +27,7 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const loggedUser = await login(email, password);
+      const loggedUser = await login(identifier, password);
       if (loggedUser.role === 'admin') {
         navigate('/admin');
       } else {
@@ -38,6 +39,8 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  const displayMessage = error || sessionMessage;
 
   return (
     <div style={{
@@ -64,7 +67,7 @@ const Login = () => {
           </p>
         </div>
 
-        {error && (
+        {displayMessage && (
           <div style={{
             background: 'rgba(239, 68, 68, 0.1)',
             color: 'var(--danger)',
@@ -73,23 +76,26 @@ const Login = () => {
             fontSize: '0.8125rem',
             border: '1px solid rgba(239, 68, 68, 0.2)',
             marginBottom: '20px',
-            textAlign: 'center'
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
           }}>
-            {error}
+            <AlertCircle size={16} style={{ flexShrink: 0 }} />
+            <span>{displayMessage}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label">Email Address</label>
+            <label className="form-label">Email or Employee ID</label>
             <div style={{ position: 'relative' }}>
               <Mail size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
               <input
-                type="email"
+                type="text"
                 className="form-input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="john@company.com"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="john@company.com or EMP-101"
                 required
                 style={{ paddingLeft: '44px' }}
               />
@@ -106,14 +112,33 @@ const Login = () => {
             <div style={{ position: 'relative' }}>
               <Key size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 className="form-input"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                style={{ paddingLeft: '44px' }}
+                style={{ paddingLeft: '44px', paddingRight: '40px' }}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '12px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center'
+                }}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
           </div>
 
