@@ -15,6 +15,9 @@ class Config:
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
     # CORS — comma-separated list of allowed frontend origins, or '*' for flexible local/preview development
-    _raw_origins = os.getenv("ALLOWED_ORIGINS")
-    ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()] if _raw_origins else "*"
+    _raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
+    if not _raw_origins or _raw_origins == "*":
+        ALLOWED_ORIGINS = "*"
+    else:
+        ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip() and o.strip() != "*"] or "*"
 

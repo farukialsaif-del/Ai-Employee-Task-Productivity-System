@@ -4,8 +4,11 @@ from app.db import db
 from bson import ObjectId
 import os
 
-_cors_env = os.getenv("ALLOWED_ORIGINS")
-_cors_origins = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else "*"
+_cors_env = os.getenv("ALLOWED_ORIGINS", "").strip()
+if not _cors_env or _cors_env == "*":
+    _cors_origins = "*"
+else:
+    _cors_origins = [o.strip() for o in _cors_env.split(",") if o.strip() and o.strip() != "*"] or "*"
 
 # Use eventlet in production (Render/gunicorn), threading for local dev
 _async_mode = 'eventlet' if os.getenv('FLASK_ENV') == 'production' else 'threading'
