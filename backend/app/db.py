@@ -1,10 +1,36 @@
 import os
 import logging
+from urllib.parse import quote_plus, unquote_plus
 from dotenv import load_dotenv
 load_dotenv()
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
-MONGO_URI = os.getenv('MONGO_URI', 'mongodb://localhost:27017/employee_productivity_system')
+def _normalize_mongo_uri(uri):
+    """Safely URL-encodes username/password in mongodb(+srv) URIs if they contain unencoded '@' or special chars."""
+    if not uri or "://" not in uri or "@" not in uri:
+        return uri
+    try:
+        scheme, rest = uri.split("://", 1)
+        if "/" in rest:
+            authority, path_and_query = rest.split("/", 1)
+            suffix = "/" + path_and_query
+        else:
+            authority = rest
+            suffix = ""
+        if "@" in authority:
+            userinfo, host = authority.rsplit("@", 1)
+            if ":" in userinfo:
+                user, pwd = userinfo.split(":", 1)
+                safe_user = quote_plus(unquote_plus(user))
+                safe_pwd = quote_plus(unquote_plus(pwd))
+                return f"{scheme}://{safe_user}:{safe_pwd}@{host}{suffix}"
+    except Exception:
+        pass
+    return uri
+
+MONGO_URI = _normalize_mongo_uri(
+    os.getenv('MONGO_URI', 'mongodb://localhost:27017/employee_productivity_system')
+)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('database')
